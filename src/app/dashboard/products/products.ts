@@ -3,6 +3,7 @@ import { Product } from './product/product';
 import { ProductService } from '../../core/services/product/product-service';
 import { IProduct, IProductPayload } from '../../core/models/product.model';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [Product, ReactiveFormsModule],
@@ -15,6 +16,7 @@ export class Products implements OnInit {
 
   private _productService = inject(ProductService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
   products!: IProduct[];
   isAdding: boolean = false;
   editingProductId: string | null = null;
@@ -42,7 +44,7 @@ export class Products implements OnInit {
         this.products = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -70,14 +72,14 @@ export class Products implements OnInit {
           this.loadProducts();
           this._cdr.detectChanges();
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     } else {
       this._productService.addProduct(formData).subscribe({
         next: () => {
           (this.loadProducts(), this.ProductForm.reset());
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     }
   }
@@ -106,10 +108,10 @@ export class Products implements OnInit {
   deleteProduct(id: string) {
     this._productService.deleteProduct(id).subscribe({
       next: () => {
-        console.log('Product deleted');
+        this.toast.success('Product deleted');
         this.loadProducts();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

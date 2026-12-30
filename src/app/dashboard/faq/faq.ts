@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FaqService } from '../../core/services/faq/faq-service';
 import { IFaq } from '../../core/models/faq.model';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -13,6 +14,7 @@ export class Faq implements OnInit {
   faqs: IFaq[] = [];
   private _faqService = inject(FaqService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService)
   editFaqById: string | null = null;
   faqForm: FormGroup = new FormGroup({
     question: new FormControl(''),
@@ -41,7 +43,7 @@ export class Faq implements OnInit {
           this.cancelFaqEdit();
           this._cdr.detectChanges();
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     } else {
       this._faqService.addFaq(this.faqForm.value).subscribe({
@@ -50,7 +52,7 @@ export class Faq implements OnInit {
           this.faqForm.reset();
           this._cdr.detectChanges();
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     }
   }
@@ -71,10 +73,10 @@ export class Faq implements OnInit {
   deleteFaq(id: string) {
     this._faqService.deleteFaq(id).subscribe({
       next: () => {
-        console.log('Faq deleted');
+        this.toast.success('Faq deleted');
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

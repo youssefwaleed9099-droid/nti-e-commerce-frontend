@@ -6,6 +6,7 @@ import { IProduct } from '../../../core/models/product.model';
 import { env } from '../../../../../environment/env';
 import { CartService } from '../../../core/services/cart/cart-service';
 import { FormsModule } from '@angular/forms';
+import { ToastService } from '../../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [Product, FormsModule],
@@ -17,6 +18,7 @@ export class ProductDetails implements OnInit {
   private _productService = inject(ProductService);
   private _activatedRoute = inject(ActivatedRoute);
   private _cartService = inject(CartService);
+  private toast = inject(ToastService);
   private _id!: string;
   private _cdr = inject(ChangeDetectorRef);
   myProduct!: IProduct;
@@ -32,7 +34,7 @@ export class ProductDetails implements OnInit {
           this._cdr.detectChanges();
         },
         error: (err) => {
-          console.log(err);
+          this.toast.error(err);
         },
       });
     }
@@ -42,10 +44,10 @@ export class ProductDetails implements OnInit {
     if (!this.myProduct) return;
     this._cartService.addToCart(this.myProduct, quantity).subscribe({
       next: () => {
-        console.log('Product added to cart');
+        this.toast.success('Product added to cart');
         this._cdr.detectChanges();
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => this.toast.error(err),
     });
   }
 }

@@ -3,6 +3,7 @@ import { IPtc } from '../../core/models/ptc.model';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { PtcService } from '../../core/services/ptc/ptc-service';
 import { TitleCasePipe } from '@angular/common';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule, TitleCasePipe],
@@ -19,6 +20,7 @@ export class Ptc implements OnInit {
   private _cdr = inject(ChangeDetectorRef);
   private _ptcService = inject(PtcService);
   editPtcById: string | null = null;
+  private toast = inject(ToastService)
 
   ngOnInit(): void {
     this.loadPtc();
@@ -27,11 +29,10 @@ export class Ptc implements OnInit {
   loadPtc() {
     this._ptcService.getAllPtc().subscribe({
       next: (res) => {
-        console.log(res.message)
         this.ptc = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -45,7 +46,7 @@ export class Ptc implements OnInit {
           this.cancelEdit();
           this._cdr.detectChanges();
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     } else {
       this._ptcService.addPtc(this.ptcForm.value).subscribe({
@@ -53,7 +54,7 @@ export class Ptc implements OnInit {
           this.loadPtc();
           this._cdr.detectChanges();
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     }
   }

@@ -3,6 +3,7 @@ import { IOrder } from '../../core/models/order.model';
 import { OrderService } from '../../core/services/order/order-service';
 import { CommonModule, DatePipe, NgClass } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [DatePipe, CommonModule, FormsModule],
@@ -13,6 +14,7 @@ import { FormsModule, NgModel } from '@angular/forms';
 export class OrdersManagement implements OnInit {
   private _OrderService = inject(OrderService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService)
 
   allOrders: IOrder[] = [];
   filteredOrders: IOrder[] = [];
@@ -29,7 +31,7 @@ export class OrdersManagement implements OnInit {
         this.applyFilter();
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -41,7 +43,7 @@ export class OrdersManagement implements OnInit {
         this.loadOrders();
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 

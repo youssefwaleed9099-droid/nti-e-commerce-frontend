@@ -7,6 +7,7 @@ import { TestmonilasServices } from '../../core/services/testmonials/testmonilas
 import { OrderService } from '../../core/services/order/order-service';
 import { IOrder } from '../../core/models/order.model';
 import { DatePipe, NgClass } from '@angular/common';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule, DatePipe, NgClass],
@@ -20,6 +21,7 @@ export class UserProfile implements OnInit {
   private _testmonialService = inject(TestmonilasServices);
   private _orderService = inject(OrderService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
   user: IUser | null = null;
   userId: string = '';
   userAddresses: IAddress[] = [];
@@ -56,7 +58,7 @@ export class UserProfile implements OnInit {
         this.userOrders = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -70,7 +72,7 @@ export class UserProfile implements OnInit {
           },
         });
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -84,7 +86,7 @@ export class UserProfile implements OnInit {
           phone: res.data.phone,
         });
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -98,7 +100,7 @@ export class UserProfile implements OnInit {
           this.cancelUserEdit();
           this._cdr.detectChanges();
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     }
   }
@@ -115,7 +117,7 @@ export class UserProfile implements OnInit {
         this.userAddresses = res.data.addresses || [];
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -132,7 +134,7 @@ export class UserProfile implements OnInit {
             this._cdr.detectChanges();
             this.addressForm.reset();
           },
-          error: (err) => console.log(err),
+          error: (err) => this.toast.error(err),
         });
     } else {
       this._userService.addUserAddress(this.userId, this.addressForm.value).subscribe({
@@ -141,7 +143,7 @@ export class UserProfile implements OnInit {
           this._cdr.detectChanges();
           this.addressForm.reset();
         },
-        error: (err) => console.log(err),
+        error: (err) => this.toast.error(err),
       });
     }
   }
@@ -173,7 +175,7 @@ export class UserProfile implements OnInit {
         this.testimonialForm.reset({ rank: 5, message: '' });
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

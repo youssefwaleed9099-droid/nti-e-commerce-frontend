@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { SubcategoryService } from '../../core/services/subcategory/subcategory-service';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ISubcategory } from '../../core/models/subcateogy.model';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -12,6 +13,7 @@ import { ISubcategory } from '../../core/models/subcateogy.model';
 export class Subcategory implements OnInit {
   private _subcategoryService = inject(SubcategoryService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
   editSubcategoryById: string | null = null;
   subcategory: ISubcategory[] = [];
 
@@ -31,7 +33,7 @@ export class Subcategory implements OnInit {
       next: (res) => {
         ((this.subcategory = res.data), this._cdr.detectChanges());
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -43,12 +45,12 @@ export class Subcategory implements OnInit {
         .updateSubcategory(this.editSubcategoryById, this.subcategoryForm.value)
         .subscribe({
           next: () => {
-            console.log('Subcategory updated');
+            this.toast.success('Subcategory updated');
             this.loadSubcategories();
             this.cancelEdit();
             this._cdr.detectChanges();
           },
-          error: (err) => console.log(err),
+          error: (err) => this.toast.error(err),
         });
     } else {
       this._subcategoryService.addSubcategory(this.subcategoryForm.value).subscribe({
@@ -80,11 +82,11 @@ export class Subcategory implements OnInit {
   deleteSubcategory(id: string) {
     this._subcategoryService.deleteSubcategory(id).subscribe({
       next: () => {
-        console.log('Subcategory Deleted');
-        this.loadSubcategories()
+        this.toast.success('Subcategory Deleted');
+        this.loadSubcategories();
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

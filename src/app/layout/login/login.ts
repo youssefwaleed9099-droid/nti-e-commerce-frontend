@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { AuthService } from '../../core/services/auth/auth-service';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CartService } from '../../core/services/cart/cart-service';
-import { Router } from '@angular/router';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [FormsModule],
@@ -13,18 +13,18 @@ import { Router } from '@angular/router';
 export class Login {
   private authService = inject(AuthService);
   private _cartService = inject(CartService);
+  private toast = inject(ToastService);
 
   onSubmit(loginForm: NgForm) {
-    console.log(loginForm.value);
     this.authService.login(loginForm.value).subscribe({
       next: () => {
         this._cartService.mergeCart().subscribe({
           next: () => {},
-          error: (err: any) => console.log(err),
+          error: (err: any) => this.toast.error(err),
         });
       },
       error: (err) => {
-        console.log(err);
+        this.toast.error(err);
       },
     });
   }

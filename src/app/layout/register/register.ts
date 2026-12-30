@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../core/services/auth/auth-service'; 
 import { CartService } from '../../core/services/cart/cart-service'; 
 import { Router } from '@angular/router'; 
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -16,6 +17,8 @@ export class Register {
   private authService = inject(AuthService); 
   private cartService = inject(CartService); 
   private router = inject(Router); 
+  private toast = inject(ToastService);
+
 
   userForm: FormGroup = new FormGroup({
     username: new FormControl('', [Validators.required, Validators.minLength(3)]),
@@ -29,7 +32,7 @@ export class Register {
 
     this.usersService.register(this.userForm.value).subscribe({
       next: () => {
-        console.log('User registered');
+        this.toast.success('User registered');
 
         this.authService
           .login({
@@ -42,10 +45,10 @@ export class Register {
                 next: () => {
                   this.router.navigate(['/']);
                 },
-                error: (err: any) => console.log(err),
+                error: (err: any) => this.toast.error(err),
               });
             },
-            error: (err: any) => console.log(err),
+            error: (err: any) => this.toast.error(err),
           });
 
         // نسيب الفورم فاضي
@@ -56,7 +59,7 @@ export class Register {
           phone: '',
         });
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => this.toast.error(err),
     });
   }
 }

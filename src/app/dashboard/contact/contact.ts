@@ -3,6 +3,7 @@ import { ContactService } from '../../core/services/contact/contact-service';
 import { IContact } from '../../core/models/contact.model';
 import _default from '@angular/common/locales/aa-DJ';
 import { DatePipe } from '@angular/common';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [DatePipe],
@@ -14,6 +15,7 @@ export class Contact implements OnInit {
   private _contactService = inject(ContactService);
   private _cdr = inject(ChangeDetectorRef);
   contacts: IContact[] = [];
+  private toast = inject(ToastService);
   editContactById: string | null = null;
 
   ngOnInit(): void {
@@ -26,7 +28,7 @@ export class Contact implements OnInit {
         this.contacts = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -34,7 +36,7 @@ export class Contact implements OnInit {
     const newStatus = event.target.value;
     this._contactService.updateContact(id, { status: newStatus }).subscribe({
       next: () => {
-        console.log('Status updated');
+        this.toast.success('Status updated');
         this.loadMessags();
         this._cdr.detectChanges();
       },
@@ -44,18 +46,18 @@ export class Contact implements OnInit {
   toggleSeen(id: string, isSeen: boolean) {
     this._contactService.updateContact(id, { isSeen: isSeen }).subscribe({
       next: () => {
-        console.log('Seen status updated');
+        this.toast.success('Seen status updated');
         this.loadMessags();
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
   deleteMessage(id: string) {
     this._contactService.deleteContact(id).subscribe({
       next: () => {
-        console.log('Message Deleted');
+        this.toast.success('Message Deleted');
         this.loadMessags();
         this._cdr.detectChanges();
       },

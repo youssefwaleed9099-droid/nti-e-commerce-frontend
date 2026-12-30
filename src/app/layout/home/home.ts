@@ -8,6 +8,7 @@ import { IProduct } from '../../core/models/product.model';
 import { ICategory } from '../../core/models/category.model';
 import { ITestmonials } from '../../core/models/testmonials.model';
 import { Faq } from '../faq/faq';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [Product, RouterLink, Faq],
@@ -20,6 +21,7 @@ export class Home implements OnInit {
   private _categoryService = inject(CateogryService);
   private __testmonialsService = inject(TestmonilasServices);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
 
   newArrivals: IProduct[] = [];
   bestSellers: IProduct[] = [];
@@ -39,7 +41,7 @@ export class Home implements OnInit {
         this.bestSellers = res.data.filter((p) => p.isBestSeller).slice(0, 3);
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -49,7 +51,7 @@ export class Home implements OnInit {
         this.categories = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 

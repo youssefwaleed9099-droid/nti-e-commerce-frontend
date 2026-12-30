@@ -3,6 +3,7 @@ import { ReportService } from '../../core/services/report/report-service';
 import { IReport } from '../../core/models/report.model';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule, CurrencyPipe],
@@ -13,6 +14,7 @@ import { CurrencyPipe } from '@angular/common';
 export class Reports implements OnInit {
   private _reportService = inject(ReportService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService)
   reports: IReport | null = null;
 
   dateForm: FormGroup = new FormGroup({
@@ -35,7 +37,7 @@ export class Reports implements OnInit {
         this.reports = res.data[0];
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

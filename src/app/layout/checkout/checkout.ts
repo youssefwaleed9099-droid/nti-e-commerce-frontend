@@ -8,6 +8,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { UsersService } from '../../core/services/users/users-service';
 import { IAddress } from '../../core/models/user.model';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -22,6 +23,7 @@ export class Checkout implements OnInit {
   private _cartService = inject(CartService);
   private _cdr = inject(ChangeDetectorRef);
   private _router = inject(Router);
+  private toast = inject(ToastService);
 
   cartItems: ICartItem[] = [];
   orders: IOrder[] = [];
@@ -40,7 +42,7 @@ export class Checkout implements OnInit {
     this.loadOrder();
     this._userServiec.getUserProfile().subscribe((res) => {
       const user = res.data;
-      this.userAddresses = user.addresses
+      this.userAddresses = user.addresses;
       const addressDefault = user.addresses.find((addr) => addr.isDefault === true);
 
       if (addressDefault) {
@@ -64,7 +66,7 @@ export class Checkout implements OnInit {
         );
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -80,7 +82,7 @@ export class Checkout implements OnInit {
     };
     this._orderService.addOrder(payload).subscribe({
       next: () => {
-        console.log('Order Added');
+        this.toast.success('Order Added');
         this._router.navigate(['/profile']);
       },
     });

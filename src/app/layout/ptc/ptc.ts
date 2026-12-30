@@ -3,6 +3,7 @@ import { PtcService } from '../../core/services/ptc/ptc-service';
 import { IPtc } from '../../core/models/ptc.model';
 import { TitleCasePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [TitleCasePipe],
@@ -14,6 +15,7 @@ export class Ptc implements OnInit {
   private _ptcService = inject(PtcService);
   private _cdr = inject(ChangeDetectorRef);
   private _router = inject(ActivatedRoute);
+  private toast = inject(ToastService);
   ptc: IPtc | null = null;
 
   ngOnInit(): void {
@@ -25,7 +27,7 @@ export class Ptc implements OnInit {
             ((this.ptc = res.data), this._cdr.detectChanges());
           },
           error: (err) => {
-            (console.log(err), (this.ptc = null));
+            (this.toast.error(err), (this.ptc = null));
           },
         });
       }

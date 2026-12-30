@@ -6,6 +6,7 @@ import { ContactService } from '../../core/services/contact/contact-service';
 import { IOrder } from '../../core/models/order.model';
 import { ITestmonials } from '../../core/models/testmonials.model';
 import { DatePipe } from '@angular/common';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [RouterLink, DatePipe],
@@ -18,6 +19,7 @@ export class Home implements OnInit {
   private _testmonialService = inject(TestmonilasServices);
   private _contactService = inject(ContactService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService)
 
   pendingOrdersCount: number = 0;
   pendingTestimonialsCount: number = 0;
@@ -38,7 +40,7 @@ export class Home implements OnInit {
         this.recentOrders = allOrder.filter((order) => order.status === 'Pending').slice(0, 5);
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
 
     this._testmonialService.getAllTestmonials().subscribe({
@@ -51,7 +53,7 @@ export class Home implements OnInit {
           .filter((test) => test.status === 'Pending')
           .slice(0, 3);
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
 
     this._contactService.getAllContact().subscribe({
@@ -60,7 +62,7 @@ export class Home implements OnInit {
         this.unseenMessagesCount = allContacts.filter((contact) => !contact.isSeen).length;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

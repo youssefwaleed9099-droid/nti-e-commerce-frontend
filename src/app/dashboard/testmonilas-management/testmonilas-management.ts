@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { TestmonilasServices } from '../../core/services/testmonials/testmonilas-services';
 import { ITestmonials } from '../../core/models/testmonials.model';
 import { DatePipe } from '@angular/common';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [DatePipe],
@@ -12,6 +13,7 @@ import { DatePipe } from '@angular/common';
 export class TestmonilasManagement implements OnInit {
   private _testmonialService = inject(TestmonilasServices);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
   testimonials: ITestmonials[] = [];
 
   ngOnInit(): void {
@@ -24,7 +26,7 @@ export class TestmonilasManagement implements OnInit {
         this.testimonials = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -36,7 +38,7 @@ export class TestmonilasManagement implements OnInit {
         this.loadTestimonials();
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

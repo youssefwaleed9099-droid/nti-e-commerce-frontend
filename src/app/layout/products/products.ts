@@ -3,6 +3,7 @@ import { Product } from './product/product';
 import { ProductService } from '../../core/services/product/product-service';
 import { IProduct } from '../../core/models/product.model';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [Product, RouterLink],
@@ -14,6 +15,7 @@ export class Products implements OnInit {
   private _productService = inject(ProductService);
   private _cdr = inject(ChangeDetectorRef);
   private _activatedRoute = inject(ActivatedRoute);
+  private toast = inject(ToastService);
   categoryName: string = 'All Products';
   products!: IProduct[];
 
@@ -22,7 +24,7 @@ export class Products implements OnInit {
       const categorySlug = params['category'];
       if (categorySlug) {
         this.categoryName = categorySlug;
-        this.getProductByCategory(categorySlug)
+        this.getProductByCategory(categorySlug);
       } else {
         this.categoryName = 'All Products';
         this.getAllProduct();
@@ -36,7 +38,7 @@ export class Products implements OnInit {
         this.products = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -46,7 +48,7 @@ export class Products implements OnInit {
         this.products = res.data;
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }

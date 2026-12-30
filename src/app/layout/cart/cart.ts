@@ -3,6 +3,7 @@ import { CartService } from '../../core/services/cart/cart-service';
 import { ICartItem, ICartProduct } from '../../core/models/cart.model';
 import { env } from '../../../../environment/env';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [RouterLink],
@@ -13,6 +14,7 @@ import { RouterLink } from '@angular/router';
 export class Cart implements OnInit {
   private _cartService = inject(CartService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
   cartItems: ICartItem[] = [];
   totalPrice = 0;
   staticURL = env.staticURL;
@@ -43,7 +45,7 @@ export class Cart implements OnInit {
         }
         this.loadCart();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -57,14 +59,13 @@ export class Cart implements OnInit {
         this.calcTotal();
         this.loadCart();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
   getProductData(item: ICartItem): ICartProduct {
     if (typeof item.product === 'string') {
-      // Guest: الـ product هو String (ID)، بس إحنا خزنا name و img في الـ item نفسه
-      const guestItem = item as any; // لأن الـ ICartItem مش فيه name و img
+      const guestItem = item as any;
       return {
         _id: item.product,
         name: guestItem.name || 'Product',
@@ -72,7 +73,7 @@ export class Cart implements OnInit {
         img: guestItem.img || 'assets/placeholder.png',
       };
     }
-    return item.product; // Logged-in: product هو Object
+    return item.product;
   }
 
   getProductId(item: ICartItem): string {

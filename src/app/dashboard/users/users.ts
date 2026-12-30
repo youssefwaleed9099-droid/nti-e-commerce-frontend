@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { UsersService } from '../../core/services/users/users-service';
 import { IUser } from '../../core/models/user.model';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToastService } from '../../core/services/toaster/toaster-service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -12,6 +13,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 export class Users implements OnInit {
   private _userService = inject(UsersService);
   private _cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
   usersList!: IUser[];
 
   isAddingAdmin: boolean = false;
@@ -32,19 +34,19 @@ export class Users implements OnInit {
       next: (res) => {
         this.usersList = res.data;
         this._cdr.detectChanges();
-        console.log(res.data);
+        this.toast.success('Show all user Data');
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
   deleteUser(id: string) {
     this._userService.deleteUser(id).subscribe({
       next: () => {
-        console.log('User deleted');
+        this.toast.success('User deleted');
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 
@@ -64,7 +66,7 @@ export class Users implements OnInit {
         this.loadUsers();
         this._cdr.detectChanges();
       },
-      error: (err) => console.log(err),
+      error: (err) => this.toast.error(err),
     });
   }
 }
