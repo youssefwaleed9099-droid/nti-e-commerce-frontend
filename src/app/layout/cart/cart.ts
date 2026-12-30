@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CartService } from '../../core/services/cart/cart-service';
 import { ICartItem, ICartProduct } from '../../core/models/cart.model';
 import { env } from '../../../../environment/env';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-cart',
   styleUrl: './cart.css',
   templateUrl: './cart.html',
@@ -40,6 +41,7 @@ export class Cart implements OnInit {
           item.quantity = newQuantity;
           this.calcTotal();
         }
+        this.loadCart();
       },
       error: (err) => console.log(err),
     });
@@ -53,6 +55,7 @@ export class Cart implements OnInit {
           return id !== productId;
         });
         this.calcTotal();
+        this.loadCart();
       },
       error: (err) => console.log(err),
     });
@@ -60,14 +63,16 @@ export class Cart implements OnInit {
 
   getProductData(item: ICartItem): ICartProduct {
     if (typeof item.product === 'string') {
+      // Guest: الـ product هو String (ID)، بس إحنا خزنا name و img في الـ item نفسه
+      const guestItem = item as any; // لأن الـ ICartItem مش فيه name و img
       return {
         _id: item.product,
-        name: 'Product',
-        price: item.priceWhenAdded,
-        img: 'assets/placeholder.png',
+        name: guestItem.name || 'Product',
+        price: item.priceWhenAdded || 0,
+        img: guestItem.img || 'assets/placeholder.png',
       };
     }
-    return item.product;
+    return item.product; // Logged-in: product هو Object
   }
 
   getProductId(item: ICartItem): string {
@@ -79,7 +84,8 @@ export class Cart implements OnInit {
 
   calcTotal() {
     this.totalPrice = this.cartItems.reduce((total, item) => {
-      return total + item.priceWhenAdded * item.quantity;
+      const price = item.product?.price ?? item.priceWhenAdded;
+      return total + price * item.quantity;
     }, 0);
   }
 }

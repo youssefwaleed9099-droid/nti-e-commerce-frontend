@@ -21,7 +21,7 @@ export class ProductDetails implements OnInit {
   private _cdr = inject(ChangeDetectorRef);
   myProduct!: IProduct;
   staticURL = env.staticURL;
-  quantity: number = 1
+  quantity: number = 1;
 
   ngOnInit(): void {
     const _id = this._activatedRoute.snapshot.paramMap.get('id');
@@ -38,9 +38,9 @@ export class ProductDetails implements OnInit {
     }
   }
 
-  addToCart(productId: string, quantity: number) {
-    if(quantity < 1) return
-    this._cartService.addToCart(productId, quantity).subscribe({
+  addToCart(quantity: number) {
+    if (!this.myProduct) return;
+    this._cartService.addToCart(this.myProduct, quantity).subscribe({
       next: () => {
         console.log('Product added to cart');
         this._cdr.detectChanges();

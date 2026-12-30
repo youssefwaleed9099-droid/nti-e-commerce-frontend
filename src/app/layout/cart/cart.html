@@ -30,7 +30,15 @@
             </div>
 
             <div class="item-subtotal">
-              {{ (getProductData(item).price || item.priceWhenAdded) * item.quantity }} EGP
+              <p class="item-price">
+                Price:
+                @if (item.isPriceChanged) {
+                  <span class="old-price">{{ item.priceWhenAdded }} EGP</span>
+                  <span class="new-price">{{ getProductData(item).price }} EGP</span>
+                } @else {
+                  {{ getProductData(item).price }} EGP
+                }
+              </p>
             </div>
 
             <!-- استخدام getProductId في الـ Delete -->

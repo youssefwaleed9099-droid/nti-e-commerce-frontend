@@ -9,12 +9,15 @@ export interface IGuestCartItem {
   product: string;
   quantity: number;
   priceWhenAdded: number;
+  name: string
+  img: string
 }
 
 export interface ICartItem {
   product: ICartProduct;
   quantity: number;
   priceWhenAdded: number;
+  isPriceChanged?: boolean;
 }
 
 export interface ICart {
